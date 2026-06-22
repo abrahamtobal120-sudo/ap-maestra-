@@ -1,0 +1,36 @@
+{
+  "name": "zentrix-app-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zentrix App Hub - Plataforma privada (app madre) para conectar, construir y usar mini apps web desde repositorios Git en Android (APK) y Mac (DMG).",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "install:all": "npm install && npm --workspace server install && npm --workspace web install",
+    "dev": "concurrently -n \"API,WEB\" -c \"blue,magenta\" \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "npm --workspace server run dev",
+    "dev:web": "npm --workspace web run dev",
+    "build": "npm --workspace web run build",
+    "seed": "npm --workspace server run seed",
+    "start": "npm --workspace server run start",
+    "android:sync": "npm run build && npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:apk": "cd android && ./gradlew assembleRelease",
+    "desktop:dev": "npm --workspace web run build && cd desktop && npm run tauri dev",
+    "desktop:dmg": "npm run build && cd desktop && npm run tauri build"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2",
+    "concurrently": "^9.1.0",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

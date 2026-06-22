@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2026-06-22",
+  "changelog": [
+    "Primera versión de Zentrix App Hub.",
+    "Catálogo de mini apps con permisos por usuario.",
+    "Panel admin con build/deploy desde Git, versiones y rollback.",
+    "Apps Android (APK) y Mac (DMG) que abren la app madre."
+  ],
+  "requirements": {
+    "android": "Android 7.0 (API 24) o superior. Permitir 'instalar apps de orígenes desconocidos'.",
+    "mac": "macOS 11 Big Sur o superior. Apple Silicon o Intel."
+  },
+  "support": "soporte@zentrix.local"
+}

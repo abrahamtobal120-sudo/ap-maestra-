@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Zentrix App Hub</string>
+    <string name="title_activity_main">Zentrix App Hub</string>
+    <string name="package_name">com.zentrix.apphub</string>
+    <string name="custom_url_scheme">com.zentrix.apphub</string>
+</resources>

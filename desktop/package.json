@@ -1,0 +1,15 @@
+{
+  "name": "zentrix-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Wrapper de escritorio (Tauri) de Zentrix App Hub para macOS (DMG)",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "icons": "tauri icon icons/icon-source.png"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.1.0"
+  }
+}
