@@ -20,10 +20,20 @@ export const config = {
   // Token corto que viaja en la cookie de acceso a las mini apps publicadas
   appAccessExpiresIn: process.env.APP_ACCESS_EXPIRES_IN || '8h',
 
+  // Sesión privada (tabla sessions). TTL en horas.
+  sessionTtlHours: Number(process.env.SESSION_TTL_HOURS || 12),
+
+  // Bloqueo temporal por intentos fallidos de login
+  lockout: {
+    maxAttempts: Number(process.env.LOGIN_MAX_ATTEMPTS || 5),
+    windowMinutes: Number(process.env.LOGIN_LOCK_MINUTES || 15),
+  },
+
+  // Super administrador inicial (formato .zentrix, sin correos)
   admin: {
-    name: process.env.ADMIN_NAME || 'Administrador',
-    email: process.env.ADMIN_EMAIL || 'admin@zentrix.local',
-    password: process.env.ADMIN_PASSWORD || 'Zentrix2026!',
+    username: (process.env.ADMIN_USERNAME || 'abraham.zentrix').toLowerCase(),
+    pin: process.env.ADMIN_PIN || 'abraham1234567',
+    displayName: process.env.ADMIN_DISPLAY_NAME || 'Abraham',
   },
 
   publicBaseUrl: (process.env.PUBLIC_BASE_URL || `http://localhost:${process.env.PORT || 4000}`).replace(/\/$/, ''),

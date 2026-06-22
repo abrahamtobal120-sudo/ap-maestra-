@@ -1,30 +1,37 @@
 import { useState } from 'react';
 import { useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
 import Icon from '../components/Icon';
 
 export default function Login() {
   const { login, user } = useAuth();
-  const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState('');
+  const [pin, setPin] = useState('');
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
   if (user) return <Navigate to="/" replace />;
 
+  const endsZentrix = username.trim().toLowerCase().endsWith('.zentrix');
+  const looksLikeEmail = username.includes('@');
+
   const submit = async (e) => {
     e.preventDefault();
+    setError('');
+    const u = username.trim().toLowerCase();
+    if (looksLikeEmail) return setError('No se permiten correos electrónicos. Usa tu usuario .zentrix.');
+    if (!u.endsWith('.zentrix')) return setError('El usuario debe terminar en .zentrix (ej: abraham.zentrix).');
+    if (!pin) return setError('Ingresa tu PIN.');
+
     setBusy(true);
     try {
-      await login(email.trim(), password);
-      const to = location.state?.from?.pathname || '/';
-      navigate(to, { replace: true });
+      await login(u, pin);
+      navigate(location.state?.from?.pathname || '/', { replace: true });
     } catch (err) {
-      toast.error(err.offline ? 'Sin conexión con el servidor' : err.message || 'No se pudo iniciar sesión');
+      setError(err.offline ? 'Sin conexión con el servidor.' : err.message || 'No se pudo iniciar sesión.');
     } finally {
       setBusy(false);
     }
@@ -37,10 +44,10 @@ export default function Login() {
           <img src="/icon.svg" alt="Zentrix" style={{ width: 64, height: 64, borderRadius: 18 }} />
           <h1 className="title-xl" style={{ color: '#fff', marginTop: 28 }}>Zentrix App Hub</h1>
           <p style={{ color: '#9DB0D4', marginTop: 12, fontSize: 16, lineHeight: 1.6, maxWidth: 380 }}>
-            Tu plataforma privada. Todas tus mini apps internas en un solo lugar, sin instalar nada extra.
+            Acceso privado. Tus mini apps internas en un solo lugar, sin instalar nada extra.
           </p>
           <div className="login-feats">
-            {['Catálogo privado de apps', 'Permisos por usuario', 'Sin actualizar para ver apps nuevas'].map((f) => (
+            {['Acceso por usuario .zentrix', 'Sin correos · sin registro público', 'Permisos por app y por rol'].map((f) => (
               <div key={f} className="login-feat"><Icon name="check" size={16} /> {f}</div>
             ))}
           </div>
@@ -48,47 +55,54 @@ export default function Login() {
       </div>
 
       <div className="login-form-side">
-        <form className="login-card" onSubmit={submit}>
-          <div className="login-logo-sm">
-            <img src="/icon.svg" alt="" style={{ width: 44, height: 44, borderRadius: 13 }} />
-          </div>
+        <form className="login-card" onSubmit={submit} noValidate>
+          <div className="login-logo-sm"><img src="/icon.svg" alt="" style={{ width: 44, height: 44, borderRadius: 13 }} /></div>
           <h2 style={{ fontSize: 24 }}>Iniciar sesión</h2>
-          <p className="muted" style={{ marginBottom: 22 }}>Accede con tu cuenta autorizada.</p>
+          <p className="muted" style={{ marginBottom: 22 }}>Acceso privado de Zentrix App Hub.</p>
+
+          {error && <div className="login-error"><Icon name="shield" size={16} /> {error}</div>}
 
           <div className="field">
-            <label>Correo electrónico</label>
-            <input className="input" type="email" autoComplete="username" placeholder="tu@empresa.com"
-              value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+            <label>Usuario</label>
+            <input
+              className="input" type="text" autoCapitalize="none" autoCorrect="off" spellCheck="false"
+              placeholder="abraham.zentrix" value={username}
+              onChange={(e) => { setUsername(e.target.value); setError(''); }} required autoFocus
+            />
+            {username && !endsZentrix && !looksLikeEmail && (
+              <div className="hint" style={{ color: '#d9890a' }}>Debe terminar en <strong>.zentrix</strong></div>
+            )}
+            {looksLikeEmail && <div className="hint" style={{ color: '#E03E3E' }}>No se permiten correos electrónicos.</div>}
           </div>
+
           <div className="field">
-            <label>Contraseña</label>
+            <label>PIN</label>
             <div style={{ position: 'relative' }}>
-              <input className="input" type={show ? 'text' : 'password'} autoComplete="current-password"
-                placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required
-                style={{ paddingRight: 44 }} />
-              <button type="button" onClick={() => setShow((s) => !s)}
+              <input
+                className="input" type={show ? 'text' : 'password'} autoComplete="off"
+                placeholder="••••••••" value={pin}
+                onChange={(e) => { setPin(e.target.value); setError(''); }} required
+                style={{ paddingRight: 44 }}
+              />
+              <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? 'Ocultar PIN' : 'Mostrar PIN'}
                 style={{ position: 'absolute', right: 8, top: 8, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-faint)', padding: 4 }}>
                 <Icon name={show ? 'sun' : 'moon'} size={18} />
               </button>
             </div>
           </div>
 
-          <button className="btn btn-accent btn-lg btn-block" type="submit" disabled={busy} style={{ marginTop: 8 }}>
+          <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={busy} style={{ marginTop: 8 }}>
             {busy ? <span className="spinner" style={{ width: 18, height: 18, borderColor: 'rgba(255,255,255,.4)', borderTopColor: '#fff' }} /> : <>Entrar <Icon name="chevron" size={16} /></>}
           </button>
 
-          <div className="login-demo">
-            <strong>Demo:</strong> admin@zentrix.local · Zentrix2026!
-          </div>
+          <div className="login-demo"><strong>Demo:</strong> abraham.zentrix · abraham1234567</div>
         </form>
-        <p className="faint" style={{ textAlign: 'center', marginTop: 20, fontSize: 12 }}>
-          🔒 Acceso privado · Zentrix App Hub v1.0
-        </p>
+        <p className="faint" style={{ textAlign: 'center', marginTop: 20, fontSize: 12 }}>🔒 Acceso privado · sin registro público · Zentrix v1.0</p>
       </div>
 
       <style>{`
         .login-wrap { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100vh; }
-        .login-brand { background: radial-gradient(120% 120% at 0% 0%, #13315C 0%, #0A1F44 55%, #070F1F 100%);
+        .login-brand { background: radial-gradient(120% 120% at 0% 0%, #13315C 0%, #0A1F44 50%, #05080F 100%);
           display: grid; place-items: center; padding: 40px; position: relative; overflow: hidden; }
         .login-brand::after { content:''; position:absolute; width:420px; height:420px; border-radius:50%;
           background: radial-gradient(circle, rgba(30,91,255,.35), transparent 70%); bottom:-120px; right:-80px; }
@@ -100,6 +114,9 @@ export default function Login() {
         .login-card { width: min(400px, 100%); background: var(--surface); border: 1px solid var(--border);
           border-radius: var(--radius-lg); padding: 36px; box-shadow: var(--shadow); }
         .login-logo-sm { display: none; margin-bottom: 18px; }
+        .login-error { background: rgba(224,62,62,.1); color: #E03E3E; border: 1px solid rgba(224,62,62,.25);
+          padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 500; margin-bottom: 18px;
+          display: flex; align-items: center; gap: 8px; line-height: 1.4; }
         .login-demo { margin-top: 18px; text-align: center; font-size: 12px; color: var(--text-faint);
           background: var(--surface-2); padding: 10px; border-radius: 10px; }
         @media (max-width: 820px) {

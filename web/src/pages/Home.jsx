@@ -49,7 +49,7 @@ export default function Home() {
       <div className="page-head">
         <div>
           <div className="faint" style={{ fontWeight: 600 }}>{greeting},</div>
-          <h1 className="title-xl">{user?.name?.split(' ')[0] || 'Bienvenido'}</h1>
+          <h1 className="title-xl">{user?.display_name?.split(' ')[0] || 'Bienvenido'}</h1>
         </div>
       </div>
 

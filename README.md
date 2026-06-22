@@ -82,15 +82,18 @@ npm run seed
 npm run dev
 ```
 
-Abre **http://localhost:5173** e inicia sesión:
+Abre **http://localhost:5173** e inicia sesión con tu **usuario `.zentrix` y PIN**
+(sin correos, sin registro público):
 
-| Rol | Email | Contraseña |
+| Rol | Usuario | PIN |
 |---|---|---|
-| Admin | `admin@zentrix.local` | `Zentrix2026!` |
-| Tester | `tester@zentrix.local` | `Tester2026!` |
-| Usuario | `usuario@zentrix.local` | `Usuario2026!` |
+| super_admin | `abraham.zentrix` | `abraham1234567` |
+| admin | `admin.zentrix` | `admin1234567` |
+| tester | `tester01.zentrix` | `tester123456` |
+| user | `user01.zentrix` | `user12345678` |
 
-> Cambia estas credenciales en `.env` (`ADMIN_*`) antes de cualquier uso real.
+> En el primer acceso del super_admin se recomienda **cambiar el PIN inicial**.
+> Cambia los valores por defecto en `.env` (`ADMIN_USERNAME`, `ADMIN_PIN`).
 
 ## Despliegue del servidor (producción)
 
@@ -148,13 +151,22 @@ en [`docs/MINI-APPS.md`](docs/MINI-APPS.md).
 
 ## Seguridad
 
-- Login obligatorio (JWT + cookie httpOnly). Contraseñas con bcrypt.
-- Roles **admin / usuario / tester**; panel admin protegido por rol.
-- Permisos por app (lista de usuarios) y por usuario (apps asignadas).
-- Apps **beta** sólo visibles para testers o usuarios autorizados.
-- Las mini apps en `/apps/<slug>/` están **protegidas por una cookie de acceso
-  firmada** con los slugs autorizados: nadie abre una URL privada sin sesión válida.
+- **Login privado `.zentrix` + PIN** (sin correos, sin Gmail, sin registro público).
+  El usuario debe terminar en `.zentrix`; los correos se rechazan.
+- **PIN nunca en texto plano**: hash bcrypt. Sesiones seguras en tabla `sessions`
+  (token opaco guardado como hash, con expiración y revocación al cerrar sesión).
+- **Bloqueo temporal** tras 5 intentos fallidos (configurable) y registro de cada
+  intento en `login_logs` (éxito/fallo/bloqueo/inactivo, con IP y dispositivo).
+- Roles **super_admin / admin / tester / user**; sólo el super_admin crea admins
+  y nadie puede bloquear/eliminar al super_admin.
+- `must_change_pin`: se recomienda cambiar el PIN inicial en el primer acceso.
+- Permisos por app (lista de usuarios) y por usuario (apps asignadas). Apps **beta**
+  sólo para testers o autorizados. Validación de `active`/`blocked` en cada request.
+- Mini apps en `/apps/<slug>/` protegidas por **cookie de acceso firmada**: nadie
+  abre una URL privada sin sesión válida.
 - Registro de actividad (logins, aperturas, deploys, cambios) para auditoría.
+
+Ver [`docs/AUTH.md`](docs/AUTH.md) para el detalle del sistema de login privado.
 
 Ver [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) para el modelo de datos y el detalle de seguridad.
 

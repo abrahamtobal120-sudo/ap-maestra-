@@ -35,14 +35,41 @@ export const serializeApp = (row) => {
   };
 };
 
-export const serializeUser = (row, { includePassword = false } = {}) => {
+// Devuelve el usuario seguro (sin pin_hash) con campos normalizados.
+export const serializeUser = (row) => {
   if (!row) return row;
-  const { password, ...rest } = row;
-  const out = {
+  const { pin_hash, ...rest } = row; // nunca exponer el hash
+  return {
     ...rest,
     active: !!row.active,
+    blocked: !!row.blocked,
+    must_change_pin: !!row.must_change_pin,
     allowed_apps: parseJson(row.allowed_apps, []),
   };
-  if (includePassword) out.password = password;
-  return out;
+};
+
+// ---------------------------------------------------------------------------
+//  Validación de usuarios privados .zentrix (sin correos, sin registro público)
+// ---------------------------------------------------------------------------
+export const USERNAME_RE = /^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?\.zentrix$/;
+
+export const normalizeUsername = (raw) => String(raw ?? '').trim().toLowerCase();
+
+export const isValidUsername = (u) => {
+  if (typeof u !== 'string') return false;
+  if (u.includes('@')) return false;          // no correos
+  if (/\s/.test(u)) return false;             // no espacios
+  if (!u.endsWith('.zentrix')) return false;  // debe terminar en .zentrix
+  return USERNAME_RE.test(u);
+};
+
+// Sugiere un usuario válido a partir de un texto libre (ej: "juan" -> "juan.zentrix")
+export const suggestUsername = (raw) => {
+  let base = normalizeUsername(raw)
+    .replace(/@.*/g, '')          // quita cualquier parte de correo
+    .replace(/\.zentrix$/g, '')   // evita duplicar el sufijo
+    .replace(/[^a-z0-9._-]/g, '') // sólo caracteres válidos
+    .replace(/^[._-]+|[._-]+$/g, '');
+  if (!base) base = 'usuario';
+  return `${base}.zentrix`;
 };

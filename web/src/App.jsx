@@ -27,7 +27,7 @@ function ProtectedRoute({ children, adminOnly }) {
   const location = useLocation();
   if (loading) return <div className="center" style={{ height: '100vh' }}><Spinner label="Cargando Zentrix..." /></div>;
   if (!user) return <Navigate to="/login" state={{ from: location }} replace />;
-  if (adminOnly && user.role !== 'admin') return <Navigate to="/" replace />;
+  if (adminOnly && !['super_admin', 'admin'].includes(user.role)) return <Navigate to="/" replace />;
   return children;
 }
 

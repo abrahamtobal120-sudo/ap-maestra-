@@ -12,7 +12,7 @@ import { newId, serializeApp } from '../utils/helpers.js';
  */
 export const canSee = (user, app) => {
   if (!user) return false;
-  if (user.role === 'admin') return true;
+  if (user.role === 'super_admin' || user.role === 'admin') return true;
   if (!app.active) return false;
 
   const inAllowedUsers = (app.allowed_users || []).includes(user.id);

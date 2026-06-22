@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import Icon from './Icon';
 import { Avatar } from './ui';
+import ChangePinModal from './ChangePinModal';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 
@@ -51,6 +52,10 @@ export default function Layout() {
   const { theme, toggle } = useTheme();
   const navigate = useNavigate();
   const [drawer, setDrawer] = useState(false);
+  const [pinModal, setPinModal] = useState(false);
+
+  // Recomendación de cambiar el PIN inicial tras el primer acceso
+  useEffect(() => { if (user?.must_change_pin) setPinModal(true); }, [user?.must_change_pin]);
 
   const doLogout = async () => { await logout(); navigate('/login'); };
 
@@ -132,6 +137,8 @@ export default function Layout() {
           <Icon name="user" size={21} />Perfil
         </NavLink>
       </nav>
+
+      {pinModal && <ChangePinModal recommended onClose={() => setPinModal(false)} />}
     </div>
   );
 }

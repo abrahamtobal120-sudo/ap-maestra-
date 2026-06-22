@@ -33,9 +33,17 @@ build_command, output_folder, app_url, category, status (stable|beta|maintenance
 active, featured, allowed_users (JSON), sort_order, open_count, current_version,
 last_deploy_at, created_at, updated_at`
 
-### `users`
-`id, name, email, password (bcrypt), role (admin|user|tester),
-allowed_apps (JSON), avatar_url, active, created_at, updated_at`
+### `users` (login privado .zentrix)
+`id, username (.zentrix, único), pin_hash (bcrypt), display_name,
+role (super_admin|admin|tester|user), active, blocked, allowed_apps (JSON),
+must_change_pin, avatar_url, last_login_at, created_at, updated_at`
+
+### `login_logs`
+`id, user_id, username, status (success|failed|blocked|inactive),
+ip_address, device, error_message, created_at`
+
+### `sessions`
+`id, user_id, token (hash sha256), device, ip_address, expires_at, created_at`
 
 ### `deployments`
 `id, app_id, repo_url, branch, status (queued|running|success|failed|rolledback),
@@ -72,8 +80,14 @@ sin reconstruir, y marca esa versión como activa.
 
 ## Seguridad
 
-- **Autenticación**: JWT (header `Authorization: Bearer` o cookie `zx_token` httpOnly).
-  Contraseñas con bcrypt. Middleware `authRequired` / `adminRequired`.
+- **Autenticación**: login privado `username .zentrix` + `PIN` (sin correos, sin
+  registro público). PIN con hash bcrypt. La sesión es un **token opaco** guardado
+  como hash en `sessions` (header `Authorization: Bearer` o cookie `zx_token`
+  httpOnly), con expiración y revocación. Middleware `authRequired` valida la sesión
+  y que el usuario esté `active` y no `blocked`. Roles via `adminRequired` /
+  `superAdminRequired`.
+- **Bloqueo por intentos**: 5 fallos en 15 min (configurable) bloquean el acceso
+  temporalmente; todo intento se registra en `login_logs`.
 - **Autorización por app** (`catalog.service.canSee`):
   - admin ve todo; app inactiva sólo admin.
   - `allowed_users` vacío ⇒ visible para todos los autenticados.

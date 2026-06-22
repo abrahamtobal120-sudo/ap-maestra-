@@ -76,7 +76,7 @@ const appAccessGate = (req, res, next) => {
   }
   try {
     const payload = verifyAppAccessToken(token);
-    if (payload.role === 'admin' || (payload.slugs || []).includes(slug)) {
+    if (payload.role === 'super_admin' || payload.role === 'admin' || (payload.slugs || []).includes(slug)) {
       req.appSlug = slug;
       return next();
     }

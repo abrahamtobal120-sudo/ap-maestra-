@@ -67,7 +67,7 @@ export function Field({ label, hint, children }) {
 }
 
 export function Avatar({ user, size = 38 }) {
-  const initial = (user?.name || '?').trim()[0]?.toUpperCase() || '?';
+  const initial = (user?.display_name || user?.name || '?').trim()[0]?.toUpperCase() || '?';
   return (
     <div style={{
       width: size, height: size, borderRadius: '50%', flex: 'none',

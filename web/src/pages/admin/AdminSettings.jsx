@@ -63,8 +63,8 @@ export default function AdminSettings() {
       </div>
 
       <div className="card card-pad">
-        <h3 className="mb">Tu cuenta de administrador</h3>
-        <div className="muted">{user?.name} · {user?.email}</div>
+        <h3 className="mb">Tu cuenta</h3>
+        <div className="muted">{user?.display_name} · <code>{user?.username}</code> · {user?.role}</div>
       </div>
     </div>
   );

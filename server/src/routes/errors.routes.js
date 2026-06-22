@@ -36,7 +36,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const rows = db
       .prepare(
-        `SELECT e.*, a.name AS app_name, u.name AS user_name, u.email AS user_email
+        `SELECT e.*, a.name AS app_name, u.display_name AS user_name, u.username AS user_email
            FROM error_reports e
            LEFT JOIN apps a ON a.id = e.app_id
            LEFT JOIN users u ON u.id = e.user_id

@@ -4,6 +4,7 @@ import { Spinner, EmptyState } from '../../components/ui';
 
 const ACTION = {
   login: { l: 'Inició sesión', i: 'logout' },
+  change_pin: { l: 'Cambió su PIN', i: 'shield' },
   open_app: { l: 'Abrió app', i: 'grid' },
   report_error: { l: 'Reportó problema', i: 'flag' },
   deploy: { l: 'Despliegue', i: 'rocket' },
@@ -11,6 +12,11 @@ const ACTION = {
   create_app: { l: 'Creó app', i: 'plus' },
   update_app: { l: 'Editó app', i: 'edit' },
   delete_app: { l: 'Eliminó app', i: 'trash' },
+  create_user: { l: 'Creó usuario', i: 'users' },
+  update_user: { l: 'Editó usuario', i: 'edit' },
+  user_status: { l: 'Cambió estado de usuario', i: 'shield' },
+  reset_pin: { l: 'Restableció PIN', i: 'shield' },
+  delete_user: { l: 'Eliminó usuario', i: 'trash' },
 };
 const fmt = (s) => (s ? new Date(s.replace(' ', 'T')).toLocaleString() : '—');
 

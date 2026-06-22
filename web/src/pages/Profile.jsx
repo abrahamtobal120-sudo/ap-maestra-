@@ -5,27 +5,25 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { Avatar, Field, Toggle } from '../components/ui';
+import ChangePinModal from '../components/ChangePinModal';
 import Icon from '../components/Icon';
 
-const ROLE_LABEL = { admin: 'Administrador', user: 'Usuario', tester: 'Tester' };
+const ROLE_LABEL = { super_admin: 'Super Admin', admin: 'Administrador', tester: 'Tester', user: 'Usuario' };
 
 export default function Profile() {
   const { user, updateUser, logout } = useAuth();
   const { theme, toggle } = useTheme();
   const toast = useToast();
   const navigate = useNavigate();
-  const [name, setName] = useState(user?.name || '');
-  const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState(user?.display_name || '');
   const [busy, setBusy] = useState(false);
+  const [pinModal, setPinModal] = useState(false);
 
   const save = async () => {
     setBusy(true);
     try {
-      const body = { name };
-      if (password) body.password = password;
-      const { user: updated } = await api.put('/users/me', body);
+      const { user: updated } = await api.put('/users/me', { display_name: displayName });
       updateUser(updated);
-      setPassword('');
       toast.success('Perfil actualizado');
     } catch (e) { toast.error(e.message || 'No se pudo guardar'); }
     finally { setBusy(false); }
@@ -60,8 +58,8 @@ export default function Profile() {
             <input type="file" accept="image/*" hidden onChange={uploadAvatar} />
           </label>
           <div>
-            <h2>{user?.name}</h2>
-            <div className="muted">{user?.email}</div>
+            <h2>{user?.display_name}</h2>
+            <div className="muted"><code>{user?.username}</code></div>
             <span className="badge badge-beta" style={{ marginTop: 8 }}>{ROLE_LABEL[user?.role] || user?.role}</span>
           </div>
         </div>
@@ -69,11 +67,14 @@ export default function Profile() {
 
       <div className="card card-pad mb">
         <h3 className="mb">Datos de la cuenta</h3>
-        <Field label="Nombre"><input className="input" value={name} onChange={(e) => setName(e.target.value)} /></Field>
-        <Field label="Nueva contraseña" hint="Déjala vacía para no cambiarla">
-          <input className="input" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Field label="Usuario" hint="El usuario no se puede cambiar">
+          <input className="input" value={user?.username || ''} readOnly style={{ background: 'var(--surface-2)' }} />
         </Field>
-        <button className="btn btn-primary" onClick={save} disabled={busy}>{busy ? 'Guardando...' : 'Guardar cambios'}</button>
+        <Field label="Nombre visible"><input className="input" value={displayName} onChange={(e) => setDisplayName(e.target.value)} /></Field>
+        <div className="row gap-sm">
+          <button className="btn btn-primary" onClick={save} disabled={busy}>{busy ? 'Guardando...' : 'Guardar cambios'}</button>
+          <button className="btn btn-ghost" onClick={() => setPinModal(true)}><Icon name="shield" size={16} /> Cambiar PIN</button>
+        </div>
       </div>
 
       <div className="card card-pad mb">
@@ -84,6 +85,8 @@ export default function Profile() {
       </div>
 
       <button className="btn btn-danger" onClick={doLogout}><Icon name="logout" size={16} /> Cerrar sesión</button>
+
+      {pinModal && <ChangePinModal onClose={() => setPinModal(false)} />}
     </div>
   );
 }
